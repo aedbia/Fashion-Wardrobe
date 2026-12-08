@@ -255,9 +255,28 @@ namespace Fashion_Wardrobe
             }
         }
     }
-
+    [StaticConstructorOnStartup]
     public static class FWUtility
     {
+        private static Texture2D settingTex;
+        public static Texture2D SettingTex
+        {
+            get
+            {
+                if (settingTex == null)
+                {
+                    try
+                    {
+                        settingTex = ContentFinder<Texture2D>.Get(OptionCategoryDefOf.General.texPath, false);
+                    }
+                    catch
+                    {
+                        Log.Warning("[Fashion Wardrobe] Failed to load Tex");
+                    }
+                }
+                return settingTex;
+            }
+        }
         public static bool FWork(Pawn pawn)
         {
             if (pawn == null)
@@ -300,18 +319,18 @@ namespace Fashion_Wardrobe
                 }
             }
         }
-        public static List<ThingStyleDef> GetThingStyleDefs(ThingDef def)
+        internal static List<ThingStyleDef> GetThingStyleDefs(ThingDef def)
         {
-            if (def == null||!def.CanBeStyled())
+            if (def == null || !def.CanBeStyled())
             {
                 return new List<ThingStyleDef>();
             }
             List<ThingStyleDef> styles = DefDatabase<StyleCategoryDef>.AllDefs
                                 .SelectMany(sc => sc.thingDefStyles?
-                                    .Where(ts => ts.ThingDef == def)
+                                    .Where(ts => ts.StyleDef != null && ts.ThingDef == def)
                                     .Select(ts => ts.StyleDef) ?? Enumerable.Empty<ThingStyleDef>())
                                 .ToList();
-            var random = def.randomStyle?.Select(a => a.StyleDef);
+            var random = def.randomStyle?.Select(a => a.StyleDef).Where(a => a != null);
             if (random != null && random.Any())
             {
                 styles.AddRangeUnique(random);

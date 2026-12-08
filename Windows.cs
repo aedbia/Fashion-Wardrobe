@@ -17,26 +17,7 @@ namespace Fashion_Wardrobe
         private static readonly List<ThingDef> AllapparelDef = DefDatabase<ThingDef>.AllDefs.Where(a => a.IsApparel).ToList();
         private static readonly QuickSearchWidget quickSearch = new QuickSearchWidget();
         private static bool reFilter = true;
-        private static Texture2D settingTex;
         public static readonly Color WidgetFillColor = new ColorInt(64, 64, 64).ToColor;
-        public static Texture2D SettingTex
-        {
-            get
-            {
-                if (settingTex == null)
-                {
-                    try
-                    {
-                        settingTex = ContentFinder<Texture2D>.Get(OptionCategoryDefOf.General.texPath, false);
-                    }
-                    catch
-                    {
-                        Log.Warning("[Fashion Wardrobe] Failed to load Tex");
-                    }
-                }
-                return settingTex;
-            }
-        }
 
         private static readonly GUIStyle MidLStyle = new GUIStyle(Text.fontStyles[1])
 
@@ -305,7 +286,7 @@ namespace Fashion_Wardrobe
                         float height = rect2.height * 0.05f;
                         Rect sr = new Rect(rect2.x, rect2.y + rect2.height - height, height, height);
 
-                        if (cos && Widgets.ButtonImage(sr, SettingTex))
+                        if (cos && Widgets.ButtonImage(sr,FWUtility.SettingTex))
                         {
                             Find.WindowStack.Add(new FloatMenu(new List<FloatMenuOption>()
                             {
@@ -1392,7 +1373,7 @@ namespace Fashion_Wardrobe
                                 over = true;
                             }
                             Color color = Color.red;
-                            Texture tex0 = rename ? Widgets.CheckboxOnTex : (SettingTex ?? TexButton.Delete);
+                            Texture tex0 = rename ? Widgets.CheckboxOnTex : (FWUtility.SettingTex ?? TexButton.Delete);
                             GUI.DrawTexture(texLoc0, tex0, ScaleMode.StretchToFill, true, 0, over ? color : Color.white, 0, 0);
                             if (Widgets.ButtonInvisible(texLoc0))
                             {
