@@ -17,13 +17,13 @@ namespace Fashion_Wardrobe
         private static readonly Type patch = typeof(FWModHarmonyPatch);
         private static readonly Type renderTree = typeof(PawnRenderTree);
         private static readonly Type renderSetup = typeof(DynamicPawnRenderNodeSetup_Apparel);
-        private static FieldInfo nodeSetupPwan = null;
+        private static readonly FieldInfo nodeSetupPwan = null;
 
         static FWModHarmonyPatch()
         {
-            Harmony harmony = new Harmony("aedbia.fashionwardrobe");
+            Harmony harmony = new("aedbia.fashionwardrobe");
             BindingFlags flag = BindingFlags.Instance | BindingFlags.NonPublic;
-            Type type = renderSetup.GetNestedTypes(BindingFlags.NonPublic)?.Where(a => a.GetMethods(flag).Any(m => m.Name == "MoveNext") && a.Name.IndexOf("GetDynamicNodes") != -1 && a.Name.IndexOf("d__3") != -1).FirstOrDefault();
+            Type type = renderSetup.GetNestedTypes(BindingFlags.NonPublic)?.Where(a => a.GetMethods(flag).Any(m => m.Name == "MoveNext") && a.Name.Contains("GetDynamicNodes", StringComparison.CurrentCulture) && a.Name.Contains("d__3", StringComparison.CurrentCulture)).FirstOrDefault();
             MethodInfo setupApparel = null;
             if (type != null)
             {
@@ -53,7 +53,7 @@ namespace Fashion_Wardrobe
         {
             MethodInfo method = AccessTools.Method(typeof(FWModHarmonyPatch), nameof(GetWearer));
             MethodInfo method0 = AccessTools.PropertyGetter(typeof(Thing), nameof(Thing.ParentHolder));
-            List<CodeInstruction> list = codes.ToList();
+            List<CodeInstruction> list = [.. codes];
             for (int i = 0; i < list.Count; i++)
             {
                 CodeInstruction code = list[i];
@@ -80,7 +80,7 @@ namespace Fashion_Wardrobe
         {
             MethodInfo wornApparelCount = AccessTools.PropertyGetter(typeof(Pawn_ApparelTracker), nameof(Pawn_ApparelTracker.WornApparelCount));
             MethodInfo wornApparel = AccessTools.PropertyGetter(typeof(Pawn_ApparelTracker), nameof(Pawn_ApparelTracker.WornApparel));
-            List<CodeInstruction> list = codes.ToList();
+            List<CodeInstruction> list = [.. codes];
             for (int i = 0; i < list.Count; i++)
             {
                 CodeInstruction code = list[i];
@@ -116,7 +116,7 @@ namespace Fashion_Wardrobe
         public static IEnumerable<CodeInstruction> TranAdjustParms(IEnumerable<CodeInstruction> codes)
         {
             MethodInfo method = AccessTools.PropertyGetter(typeof(Pawn_ApparelTracker), nameof(Pawn_ApparelTracker.WornApparel));
-            List<CodeInstruction> list = codes.ToList();
+            List<CodeInstruction> list = [.. codes];
             for (int i = 0; i < list.Count; i++)
             {
                 CodeInstruction code = list[i];

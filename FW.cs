@@ -9,20 +9,23 @@ namespace Fashion_Wardrobe
 {
     public class FWMod : Mod
     {
-        public static int HATWeakerLoadrIndex = -1;
+        private static bool hATWeakerLoaded = false;
         internal static FWSetting setting;
         private static KeyPrefsData keyPrefsData;
         private static Dialog_DefineBinding Dialog_DefineBinding;
         private bool normal = true;
         private Vector2 scrollPosition = Vector2.zero;
-        private QuickSearchWidget quickSearch = new QuickSearchWidget();
+        private readonly QuickSearchWidget quickSearch = new();
         private bool refilter = true;
-        private List<ThingDef> filteredList = new List<ThingDef>();
+        private List<ThingDef> filteredList = [];
         private ThingDef chooseDef = null;
+
+        public static bool HATWeakerLoaded { get => hATWeakerLoaded; set => hATWeakerLoaded = value; }
+
         public FWMod(ModContentPack content) : base(content)
         {
             setting = GetSettings<FWSetting>();
-            HATWeakerLoadrIndex = LoadedModManager.RunningMods.FirstIndexOf(x => x.PackageIdPlayerFacing == "AB.HATweaker");
+            HATWeakerLoaded = LoadedModManager.RunningMods.FirstIndexOf(x => x.PackageIdPlayerFacing == "AB.HATweaker") != -1;
         }
 
         public override void DoSettingsWindowContents(Rect inRect)
@@ -49,17 +52,17 @@ namespace Fashion_Wardrobe
         {
             if (refilter)
             {
-                filteredList = DefDatabase<ThingDef>.AllDefs.Where(def => def.IsApparel && quickSearch.filter.Matches(def.label)).ToList();
+                filteredList = [.. DefDatabase<ThingDef>.AllDefs.Where(def => def.IsApparel && quickSearch.filter.Matches(def.label))];
             }
             Rect lRect = inRect.LeftPart(0.3f);
             Widgets.DrawBoxSolid(lRect, FW_Windows.WindowBGFillColor);
             if (!filteredList.NullOrEmpty())
             {
                 quickSearch.noResultsMatched = false;
-                Rect viewRect = new Rect(0, 0, lRect.width, 35f * filteredList.Count);
-                Rect uRect = new Rect(5f, 0, lRect.width - 10f, 30f);
-                Rect iconRect = new Rect(7, 2, 26f, 26f);
-                Rect labelRect = new Rect(35, 3, uRect.width - 30f, 24f);
+                Rect viewRect = new(0, 0, lRect.width, 35f * filteredList.Count);
+                Rect uRect = new(5f, 0, lRect.width - 10f, 30f);
+                Rect iconRect = new(7, 2, 26f, 26f);
+                Rect labelRect = new(35, 3, uRect.width - 30f, 24f);
                 Widgets.BeginScrollView(lRect, ref scrollPosition, viewRect, false);
                 for (int i = 0; i < filteredList.Count; i++)
                 {
@@ -86,10 +89,7 @@ namespace Fashion_Wardrobe
                             else
                             {
                                 chooseDef = def;
-                                if (FWSetting.DefaultCompDatas == null)
-                                {
-                                    FWSetting.DefaultCompDatas = new Dictionary<string, FWCompData>();
-                                }
+                                FWSetting.DefaultCompDatas ??= [];
                                 if (FWSetting.DefaultCompDatas.Count == 0 || !FWSetting.DefaultCompDatas.ContainsKey(def.defName))
                                 {
                                     FWSetting.DefaultCompDatas.Add(def.defName, new FWCompData());
@@ -109,7 +109,7 @@ namespace Fashion_Wardrobe
             }
             if (chooseDef != null && !FWSetting.DefaultCompDatas.NullOrEmpty() && FWSetting.DefaultCompDatas.TryGetValue(chooseDef.defName, out FWCompData data))
             {
-                Rect rect0 = new Rect(lRect.x + lRect.width + 5f, lRect.y, inRect.width - lRect.width - 10f, 30f);
+                Rect rect0 = new(lRect.x + lRect.width + 5f, lRect.y, inRect.width - lRect.width - 10f, 30f);
                 Widgets.DrawHighlightIfMouseover(rect0);
                 Widgets.CheckboxLabeled(rect0, "Hide".Translate(), ref data.Hide);
                 rect0.y += 35f;
@@ -123,9 +123,9 @@ namespace Fashion_Wardrobe
                 Widgets.CheckboxLabeled(rect0, "Hide_NoFight".Translate(), ref data.HideNoFight);
             }
         }
-        private void DoNormalSettingsContents(Rect inRect)
+        private static void DoNormalSettingsContents(Rect inRect)
         {
-            Listing_Standard ls = new Listing_Standard();
+            Listing_Standard ls = new();
             ls.Begin(inRect);
             ls.CheckboxLabeled("Default_EnableFashion".Translate(), ref FWSetting.DefaultEnableFashion);
             ls.CheckboxLabeled("Only_Colonist".Translate(), ref FWSetting.OnlyForColonist);
@@ -140,38 +140,34 @@ namespace Fashion_Wardrobe
             }
             if (FWMainTabDefOf.FW_FashionTab != null && FWMainTabDefOf.FW_FashionTab.hotKey != null)
             {
-                if (keyPrefsData == null)
-                {
-                    keyPrefsData = KeyPrefs.KeyPrefsData.Clone();
-                }
+                keyPrefsData ??= KeyPrefs.KeyPrefsData.Clone();
                 KeyBindingDef keyDef = FWMainTabDefOf.FW_FashionTab.hotKey;
                 BindingSlot slot = BindingSlot.A;
                 if (ls.ButtonTextLabeled("Set_key".Translate(), keyPrefsData.GetBoundKeyCode(keyDef, slot).ToStringReadable()))
                 {
                     if (Event.current.button == 0)
                     {
-                        if (Dialog_DefineBinding == null)
-                        {
-                            Dialog_DefineBinding = new Dialog_DefineBinding(keyPrefsData, keyDef, BindingSlot.A);
-                        }
+                        Dialog_DefineBinding ??= new Dialog_DefineBinding(keyPrefsData, keyDef, BindingSlot.A);
                         Find.WindowStack.Add(Dialog_DefineBinding);
                         Event.current.Use();
                     }
                     else
                     if (Event.current.button == 1)
                     {
-                        List<FloatMenuOption> list = new List<FloatMenuOption>();
-                        list.Add(new FloatMenuOption("ResetBinding".Translate(), delegate ()
-                        {
-                            KeyCode keyCode = keyDef.defaultKeyCodeA;
-                            keyPrefsData.SetBinding(keyDef, slot, keyCode);
-                            ApplyKey();
-                        }, MenuOptionPriority.Default, null, null, 0f, null, null, true, 0));
-                        list.Add(new FloatMenuOption("ClearBinding".Translate(), delegate ()
-                        {
-                            keyPrefsData.SetBinding(keyDef, slot, KeyCode.None);
-                            ApplyKey();
-                        }, MenuOptionPriority.Default, null, null, 0f, null, null, true, 0));
+                            List<FloatMenuOption> list =
+                            [
+                                new FloatMenuOption("ResetBinding".Translate(), delegate ()
+                                {
+                                    KeyCode keyCode = keyDef.defaultKeyCodeA;
+                                    keyPrefsData.SetBinding(keyDef, slot, keyCode);
+                                    ApplyKey();
+                                }, MenuOptionPriority.Default, null, null, 0f, null, null, true, 0),
+                                new FloatMenuOption("ClearBinding".Translate(), delegate ()
+                                {
+                                    keyPrefsData.SetBinding(keyDef, slot, KeyCode.None);
+                                    ApplyKey();
+                                }, MenuOptionPriority.Default, null, null, 0f, null, null, true, 0),
+                            ];
                         Find.WindowStack.Add(new FloatMenu(list));
                     }
                 }
@@ -197,7 +193,7 @@ namespace Fashion_Wardrobe
         public override void WriteSettings()
         {
             base.WriteSettings();
-            filteredList = new List<ThingDef>();
+            filteredList = [];
             refilter = true;
             Map map = Find.CurrentMap;
             if (map != null)
@@ -323,13 +319,12 @@ namespace Fashion_Wardrobe
         {
             if (def == null || !def.CanBeStyled())
             {
-                return new List<ThingStyleDef>();
+                return [];
             }
-            List<ThingStyleDef> styles = DefDatabase<StyleCategoryDef>.AllDefs
+            List<ThingStyleDef> styles = [.. DefDatabase<StyleCategoryDef>.AllDefs
                                 .SelectMany(sc => sc.thingDefStyles?
                                     .Where(ts => ts.StyleDef != null && ts.ThingDef == def)
-                                    .Select(ts => ts.StyleDef) ?? Enumerable.Empty<ThingStyleDef>())
-                                .ToList();
+                                    .Select(ts => ts.StyleDef) ?? [])];
             var random = def.randomStyle?.Select(a => a.StyleDef).Where(a => a != null);
             if (random != null && random.Any())
             {
@@ -342,6 +337,8 @@ namespace Fashion_Wardrobe
     [DefOf]
     public static class FWMainTabDefOf
     {
+#pragma warning disable CA2211 // 非常量字段应当不可见
         public static MainButtonDef FW_FashionTab;
+#pragma warning restore CA2211 // 非常量字段应当不可见
     }
 }

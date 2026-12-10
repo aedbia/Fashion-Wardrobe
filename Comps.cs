@@ -7,17 +7,16 @@ using Verse;
 
 namespace Fashion_Wardrobe
 {
-    public class FashionOverrideComp : ThingComp
+    public class FashionOverrideComp : ThingComp,IABaseComp
     {
-        private Pawn pawn => (parent as Pawn);
+        private Pawn Pawn => (parent as Pawn);
 
         internal bool FashionClothesEnable;
         internal bool OnWorkNoDraft = false;
         internal ThingOwner<Apparel> Clothes;
-        internal Dictionary<string, FWCompData> DrawRule = new Dictionary<string, FWCompData>();
+        internal Dictionary<string, FWCompData> DrawRule = [];
         private bool draft;
         private bool underRoof;
-        private PawnTextureCache textureCache;
         internal bool Draft
         {
             get { return draft; }
@@ -46,6 +45,8 @@ namespace Fashion_Wardrobe
             }
         }
 
+        public List<Apparel> DrawApparels => GetApparel();
+
         public bool UnderRoofChange = false;
         public bool listion = false;
 
@@ -59,14 +60,11 @@ namespace Fashion_Wardrobe
         {
             Scribe_Values.Look(ref FashionClothesEnable, "FashionClothesEnable", true);
             Scribe_Values.Look(ref OnWorkNoDraft, "OnWorkNoDraft", false);
-            Scribe_Deep.Look(ref Clothes, "clothes", new object[]
-            {
+            Scribe_Deep.Look(ref Clothes, "clothes",
+            [
                 new FWApparelHolder(this)
-            });
-            if (Clothes == null)
-            {
-                Clothes = new ThingOwner<Apparel>(new FWApparelHolder(this));
-            }
+            ]);
+            Clothes ??= new ThingOwner<Apparel>(new FWApparelHolder(this));
             if (Clothes.InnerListForReading.Count > 1)
             {
                 List<Apparel> apparels = Clothes.InnerListForReading;
@@ -76,11 +74,11 @@ namespace Fashion_Wardrobe
             Scribe_Collections.Look(ref DrawRule, "DrawRule", LookMode.Value, LookMode.Deep);
             if (DrawRule == null)
             {
-                DrawRule = new Dictionary<string, FWCompData>();
+                DrawRule = [];
             }
             else if (DrawRule.Count > 0)
             {
-                List<string> list = DrawRule.Keys.ToList();
+                List<string> list = [.. DrawRule.Keys];
                 for (int x = 0; x < list.Count; x++)
                 {
                     string a = list[x];
@@ -95,18 +93,18 @@ namespace Fashion_Wardrobe
         public override void CompTick()
         {
             base.CompTick();
-            Draft = pawn.Drafted;
-            if (!FWSetting.OnlyForColonist || pawn.IsColonist)
+            Draft = Pawn.Drafted;
+            if (!FWSetting.OnlyForColonist || Pawn.IsColonist)
             {
-                if (pawn.Map != null)
+                if (Pawn.Map != null)
                 {
-                    UnderRoof = !pawn.Position.UsesOutdoorTemperature(pawn.Map);
+                    UnderRoof = !Pawn.Position.UsesOutdoorTemperature(Pawn.Map);
                 }
                 if (draftValueChange || UnderRoofChange)
                 {
-                    if (FWMod.HATWeakerLoadrIndex == -1 && pawn.apparel != null)
+                    if (!FWMod.HATWeakerLoaded&& Pawn.apparel != null)
                     {
-                        pawn.apparel.Notify_ApparelChanged();
+                        Pawn.apparel.Notify_ApparelChanged();
                     }
                     draftValueChange = false;
                     UnderRoofChange = false;
@@ -124,7 +122,7 @@ namespace Fashion_Wardrobe
             {
                 if (!FWSetting.CanAddConflict)
                 {
-                    Clothes.RemoveAll(a => !ApparelUtility.CanWearTogether(a.def, apparel.def, pawn.RaceProps.body));
+                    Clothes.RemoveAll(a => !ApparelUtility.CanWearTogether(a.def, apparel.def, Pawn.RaceProps.body));
                 }
                 if (removeHolder)
                 {
@@ -143,10 +141,7 @@ namespace Fashion_Wardrobe
         }
         public void AddDefaultDrawRule(string defName)
         {
-            if (DrawRule == null)
-            {
-                DrawRule = new Dictionary<string, FWCompData>();
-            }
+            DrawRule ??= [];
             if ((DrawRule.Count == 0 || !DrawRule.ContainsKey(defName))
                 && !FWSetting.DefaultCompDatas.NullOrEmpty() && FWSetting.DefaultCompDatas.TryGetValue(defName, out FWCompData data))
             {
@@ -155,43 +150,28 @@ namespace Fashion_Wardrobe
         }
         public List<Apparel> GetApparel()
         {
-            if (pawn == null)
+            if (Pawn == null)
             {
-                return new List<Apparel>();
+                return [];
             }
             List<Apparel> list0;
-            try
+            if (FashionClothesEnable && Clothes.Count != 0 && (!Pawn.Drafted || !OnWorkNoDraft))
             {
-                if (textureCache == null)
-                {
-                    if (PawnTextureCache.GetPawnTextureCache(pawn, out PawnTextureCache a))
-                    {
-                        textureCache = a;
-                    }
-                }
-            }
-            catch (Exception e)
-            {
-                Log.ErrorOnce(e.ToString(), GetHashCode());
-            }
-            bool hasCache = textureCache != null;
-            if (FashionClothesEnable && Clothes.Count != 0 && (!pawn.Drafted || !OnWorkNoDraft))
-            {
-                list0 = new List<Apparel>(Clothes);
+                list0 = [.. Clothes];
             }
             else
             {
-                list0 = new List<Apparel>();
+                list0 = [];
             }
             bool flag = !list0.NullOrEmpty();
-            List<Apparel> list1 = new List<Apparel>();
-            List<Apparel> wornApparel = pawn.apparel.WornApparel;
+            List<Apparel> list1 = [];
+            List<Apparel> wornApparel = Pawn.apparel.WornApparel;
             if (!FWSetting.OnlyShowFashion && !wornApparel.NullOrEmpty())
             {
                 for (int i = 0; i < wornApparel.Count; i++)
                 {
                     Apparel apparel = wornApparel[i];
-                    if (list0.All(b => ApparelUtility.CanWearTogether(apparel.def, b.def, pawn.RaceProps?.body ?? BodyDefOf.Human)))
+                    if (list0.All(b => ApparelUtility.CanWearTogether(apparel.def, b.def, Pawn.RaceProps?.body ?? BodyDefOf.Human)))
                     {
                         list1.Add(apparel);
                     }
@@ -206,31 +186,19 @@ namespace Fashion_Wardrobe
             {
                 RemoveNoDisplayGraphic(ref list1);
                 SortCloths(ref list1);
-                if (hasCache)
-                {
-                    if (!textureCache.postApparels.NullOrEmpty())
-                    {
-                        foreach (var apparel in textureCache.postApparels)
-                        {
-                            list1.RemoveAll(a => ApparelUtility.CanWearTogether(a.def, apparel.def, pawn.RaceProps?.body ?? BodyDefOf.Human));
-                            list1.Add(apparel);
-                        }
-                    }
-                    textureCache.OverrideApparels = list1;
-                }
             }
             return list1;
         }
 
-        public void SortCloths(ref List<Apparel> apparels)
+        public static void SortCloths(ref List<Apparel> apparels)
         {
             if (apparels.NullOrEmpty())
             {
                 return;
             }
-            apparels.Sort((Apparel a, Apparel b) => GetPriority(a, b));
+            apparels.Sort((a, b) => GetPriority(a, b));
         }
-        private int GetPriority(Apparel a, Apparel b)
+        private static int GetPriority(Apparel a, Apparel b)
         {
             int ai = a.def.apparel.LastLayer.drawOrder;
             int bi = b.def.apparel.LastLayer.drawOrder;
@@ -249,22 +217,21 @@ namespace Fashion_Wardrobe
 
         public void RemoveNoDisplayGraphic(ref List<Apparel> apparels)
         {
-            var map = pawn.MapHeld;
-            var pos = pawn.Position;
+            var map = Pawn.MapHeld;
+            var pos = Pawn.Position;
             bool posInMap = map != null && pos.InBounds(map);
             bool inVacuum = posInMap && map.Biome.inVacuum && pos.GetVacuum(map) < 0.5f;
-            bool InDoor = posInMap && !pawn.Position.UsesOutdoorTemperature(map);
+            bool InDoor = posInMap && !Pawn.Position.UsesOutdoorTemperature(map);
             apparels.RemoveAll(a =>
             {
-                if (!DrawRule.NullOrEmpty() && DrawRule.ContainsKey(a.def.defName))
+                if (!DrawRule.NullOrEmpty() && DrawRule.TryGetValue(a.def.defName, out FWCompData data))
                 {
                     {
-                        FWCompData data = DrawRule[a.def.defName];
                         if (data.Hide)
                         {
                             return true;
                         }
-                        if (!pawn.Drafted)
+                        if (!Pawn.Drafted)
                         {
                             if (data.HideNoFight)
                             {
@@ -335,15 +302,11 @@ namespace Fashion_Wardrobe
                 }
             }
         }
-        public class FWApparelHolder : IThingHolder
+        public class FWApparelHolder(FashionOverrideComp comp) : IThingHolder
         {
-            public FashionOverrideComp comp;
+            public FashionOverrideComp comp = comp;
             public IThingHolder ParentHolder => comp.ParentHolder;
 
-            public FWApparelHolder(FashionOverrideComp comp)
-            {
-                this.comp = comp;
-            }
             public void GetChildHolders(List<IThingHolder> outChildren)
             {
                 ThingOwnerUtility.AppendThingHoldersFromThings(outChildren, GetDirectlyHeldThings());

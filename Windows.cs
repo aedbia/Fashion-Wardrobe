@@ -13,33 +13,33 @@ namespace Fashion_Wardrobe
     {
         public static readonly Color WindowBGBorderColor = new ColorInt(97, 108, 122).ToColor;
         public static readonly Color WindowBGFillColor = new ColorInt(43, 44, 45).ToColor;
-        internal static readonly PawnApparelSettingWindow apparel_window = new PawnApparelSettingWindow();
-        private static readonly List<ThingDef> AllapparelDef = DefDatabase<ThingDef>.AllDefs.Where(a => a.IsApparel).ToList();
-        private static readonly QuickSearchWidget quickSearch = new QuickSearchWidget();
+        internal static readonly PawnApparelSettingWindow apparel_window = new();
+        private static readonly List<ThingDef> AllapparelDef = [.. DefDatabase<ThingDef>.AllDefs.Where(a => a.IsApparel)];
+        private static readonly QuickSearchWidget quickSearch = new();
         private static bool reFilter = true;
         public static readonly Color WidgetFillColor = new ColorInt(64, 64, 64).ToColor;
 
-        private static readonly GUIStyle MidLStyle = new GUIStyle(Text.fontStyles[1])
+        private static readonly GUIStyle MidLStyle = new(Text.fontStyles[1])
 
         {
             alignment = TextAnchor.MiddleLeft
         };
 
-        private static readonly GUIStyle MidCStyle = new GUIStyle(Text.fontStyles[1])
+        private static readonly GUIStyle MidCStyle = new(Text.fontStyles[1])
         {
             alignment = TextAnchor.MiddleCenter
         };
 
         private static FWPresetData selPreset;
         private static FloatMenu floatMenu;
-        private static readonly PresetManagerWindow presetManager = new PresetManagerWindow();
+        private static readonly PresetManagerWindow presetManager = new();
         private static void NotifyReFliter()
         {
             reFilter = true;
         }
         private static void CreateFloatMenu()
         {
-            List<FloatMenuOption> options = new List<FloatMenuOption>();
+            List<FloatMenuOption> options = [];
             if (!FWSetting.PresetDatas.NullOrEmpty())
             {
                 for (int i = 0; i < FWSetting.PresetDatas.Count; i++)
@@ -47,7 +47,7 @@ namespace Fashion_Wardrobe
                     FWPresetData data = FWSetting.PresetDatas[i];
                     if (data != null)
                     {
-                        FloatMenuOption option = new FloatMenuOption("Apply".Translate() + " " + data.Id, () => selPreset = data);
+                        FloatMenuOption option = new("Apply".Translate() + " " + data.Id, () => selPreset = data);
                         options.Add(option);
                     }
                 }
@@ -105,7 +105,7 @@ namespace Fashion_Wardrobe
             return Widgets.ButtonInvisible(rect);
         }
 
-        private static Vector2 TipSize = new Vector2(100, 100);
+        private static Vector2 TipSize = new(100, 100);
 
         private static void DrawTooltipGrid(Texture texture)
         {
@@ -113,8 +113,8 @@ namespace Fashion_Wardrobe
             {
                 return;
             }
-            Texture[] a = { texture };
-            ABWidgetsExtensions.DrawTooltipsGrid(a, TipSize);
+            Texture[] a = [texture];
+            ABGuiExtensions.DrawTooltipsGrid(a, TipSize);
         }
 
         public class PawnApparelSettingWindow : Window
@@ -127,7 +127,7 @@ namespace Fashion_Wardrobe
 
             private static List<Apparel> copys;
             private bool coStWork = false;
-            public override Vector2 InitialSize => new Vector2(400f, 800f);
+            public override Vector2 InitialSize => new(400f, 800f);
 
             public PawnApparelSettingWindow()
             {
@@ -161,29 +161,29 @@ namespace Fashion_Wardrobe
                 Rect label0 = inRect.TopPart(a);
                 Rect contectRect = inRect.BottomPart(1 - a);
                 Widgets.Label(label0, "Fashion_Wardrobe".Translate());
-                Rect rect0 = new Rect(contectRect.x + contectRect.height * 2 * a + 4f, contectRect.y + contectRect.height * a + 1f, contectRect.width - contectRect.height * 2 * a - 6f, contectRect.height * a + 2f);
-                Rect copyLoc = new Rect(contectRect.x, contectRect.y, contectRect.height * 2 * a, contectRect.height * a);
-                List<TabRecord> tabs = new List<TabRecord>
-            {
-                new TabRecord("Wear_Apparel".Translate(), () =>
+                Rect rect0 = new(contectRect.x + contectRect.height * 2 * a + 4f, contectRect.y + contectRect.height * a + 1f, contectRect.width - contectRect.height * 2 * a - 6f, contectRect.height * a + 2f);
+                Rect copyLoc = new(contectRect.x, contectRect.y, contectRect.height * 2 * a, contectRect.height * a);
+                List<TabRecord> tabs =
+            [
+                new("Wear_Apparel".Translate(), () =>
                 {
                     tabInt = 0;
                     scrollPosition = Vector2.zero;
                     coStWork = false;
                 }, tabInt == 0),
-                new TabRecord("Fashion_Apparel".Translate(), () =>
+                new("Fashion_Apparel".Translate(), () =>
                 {
                     tabInt = 1;
                     scrollPosition = Vector2.zero;
                     coStWork = false;
                 }, tabInt == 1)
-            };
-                Rect rect1 = new Rect(contectRect.x, contectRect.y + contectRect.height * a, contectRect.width - 1f, contectRect.height * 0.89f);
+            ];
+                Rect rect1 = new(contectRect.x, contectRect.y + contectRect.height * a, contectRect.width - 1f, contectRect.height * 0.89f);
 
                 Widgets.DrawBoxSolidWithOutline(rect1, WindowBGFillColor, Widgets.SeparatorLineColor);
                 TabDrawer.DrawTabs(rect0, tabs);
                 GUI.color = Color.white;
-                Rect rect2 = new Rect(rect1.x + 3f, rect1.y + 8f, rect1.width - 6f, rect1.height - 16f);
+                Rect rect2 = new(rect1.x + 3f, rect1.y + 8f, rect1.width - 6f, rect1.height - 16f);
                 FashionOverrideComp comp = pawn.GetComp<FashionOverrideComp>();
                 if (pawn != null && comp != null)
                 {
@@ -200,18 +200,15 @@ namespace Fashion_Wardrobe
                             {
                                 if (Widgets.ButtonImage(copyLoc.LeftHalf(), TexButton.Copy))
                                 {
-                                    Find.WindowStack.Add(new FloatMenu(new List<FloatMenuOption>()
+                                    Find.WindowStack.Add(new FloatMenu(
+                                [
+                                new("Copy".Translate(), () =>
                                 {
-                                new FloatMenuOption("Copy".Translate(), () =>
-                                {
-                                    copys = new List<Apparel>(apparels);
+                                    copys = [.. apparels];
                                 }),
-                                new FloatMenuOption("Create_Preset".Translate(), () =>
+                                new("Create_Preset".Translate(), () =>
                                 {
-                                    if (FWSetting.PresetDatas == null)
-                                    {
-                                        FWSetting.PresetDatas = new List<FWPresetData>();
-                                    }
+                                    FWSetting.PresetDatas ??=   [];
                                     FWSetting.PresetDatas.Add(new FWPresetData(pawn.Name.ToStringSafe())
                                     {
                                         apparels = apparels.ToDictionary(k => k.def.defName, d => CreatePresetFormApparel(d))
@@ -219,7 +216,7 @@ namespace Fashion_Wardrobe
                                     CreateFloatMenu();
                                     FWMod.setting.Write();
                                 })
-                            }));
+                            ]));
                                 }
                             }
                             if (DrawScroll(rect2, comp, apparels))
@@ -234,18 +231,15 @@ namespace Fashion_Wardrobe
                         bool cos = !coStWork;
                         if (ccn && comp.Clothes.Count != 0 && Widgets.ButtonImage(copyLoc.LeftHalf(), TexButton.Copy))
                         {
-                            Find.WindowStack.Add(new FloatMenu(new List<FloatMenuOption>()
-                            {
+                            Find.WindowStack.Add(new FloatMenu(
+                            [
                                 new FloatMenuOption("Copy".Translate(), () =>
                                 {
-                                    copys = new List<Apparel>(comp.Clothes);
+                                    copys = [.. comp.Clothes];
                                 }),
                                 new FloatMenuOption("Create_Preset".Translate(), () =>
                                 {
-                                    if (FWSetting.PresetDatas == null)
-                                    {
-                                        FWSetting.PresetDatas = new List<FWPresetData>();
-                                    }
+                                    FWSetting.PresetDatas ??= [];
                                     FWSetting.PresetDatas.Add(new FWPresetData(pawn.Name.ToStringSafe())
                                     {
                                         apparels = comp.Clothes.InnerListForReading.ToDictionary(k => k.def.defName, d => CreatePresetFormApparel(d))
@@ -253,11 +247,11 @@ namespace Fashion_Wardrobe
                                     CreateFloatMenu();
                                     FWMod.setting.Write();
                                 })
-                            }));
+                            ]));
                         }
                         if (!copys.NullOrEmpty() && Widgets.ButtonImage(copyLoc.RightHalf(), TexButton.Paste, tooltip: "Paste".Translate()))
                         {
-                            comp.SortCloths(ref copys);
+                            FashionOverrideComp.SortCloths(ref copys);
                             //Log.Warning(copys.Count.ToString());
                             foreach (Apparel item in copys)
                             {
@@ -284,19 +278,16 @@ namespace Fashion_Wardrobe
                             pawn.apparel.Notify_ApparelChanged();
                         }
                         float height = rect2.height * 0.05f;
-                        Rect sr = new Rect(rect2.x, rect2.y + rect2.height - height, height, height);
+                        Rect sr = new(rect2.x, rect2.y + rect2.height - height, height, height);
 
                         if (cos && Widgets.ButtonImage(sr,FWUtility.SettingTex))
                         {
-                            Find.WindowStack.Add(new FloatMenu(new List<FloatMenuOption>()
-                            {
-                                new FloatMenuOption("FashionClothes_Enable".Translate(), () =>
+                            Find.WindowStack.Add(new FloatMenu(
+                            [
+                                new("FashionClothes_Enable".Translate(), () =>
                                 {
                                     comp.FashionClothesEnable = !comp.FashionClothesEnable;
-                                    if (pawn.apparel != null)
-                                    {
-                                        pawn.apparel.Notify_ApparelChanged();
-                                    }
+                                    pawn.apparel?.Notify_ApparelChanged();
                                 },extraPartWidth:24f,extraPartOnGUI: r =>
                                 {
                                     Widgets.CheckboxDraw(r.x, r.y,comp.FashionClothesEnable,false);
@@ -304,13 +295,10 @@ namespace Fashion_Wardrobe
                                 }){
                                     extraPartRightJustified = true
                                 },
-                                new FloatMenuOption("OnlyNoDraft".Translate(), () =>
+                                new("OnlyNoDraft".Translate(), () =>
                                 {
                                     comp.OnWorkNoDraft = !comp.OnWorkNoDraft;
-                                    if (pawn.apparel != null)
-                                    {
-                                        pawn.apparel.Notify_ApparelChanged();
-                                    }
+                                    pawn.apparel?.Notify_ApparelChanged();
                                 },extraPartWidth:24f,extraPartOnGUI: r =>
                                 {
                                     Widgets.CheckboxDraw(r.x, r.y,comp.OnWorkNoDraft,false);
@@ -318,9 +306,9 @@ namespace Fashion_Wardrobe
                                 }){
                                     extraPartRightJustified = true
                                 }
-                            }));
+                            ]));
                         }
-                        Rect rect3 = new Rect(sr.x + sr.width + 5f, sr.y, (rect2.width - sr.width - 5) / 2, sr.height);
+                        Rect rect3 = new(sr.x + sr.width + 5f, sr.y, (rect2.width - sr.width - 5) / 2, sr.height);
 
                         if (cos && Widgets.ButtonText(rect3, "Preset".Translate()))
                         {
@@ -352,7 +340,7 @@ namespace Fashion_Wardrobe
                 }
             }
 
-            private FWPresetApparelData CreatePresetFormApparel(Apparel apparel)
+            private static FWPresetApparelData CreatePresetFormApparel(Apparel apparel)
             {
                 int pathIndex = -1;
                 if (apparel.StyleDef == null && apparel.def.apparel != null && !apparel.def.apparel.wornGraphicPaths.NullOrEmpty())
@@ -369,22 +357,22 @@ namespace Fashion_Wardrobe
                 if (apparels == null)
                 {
                     drawRemove = true;
-                    apparels = new List<Apparel>(comp.Clothes);
-                    comp.SortCloths(ref apparels);
+                    apparels = [.. comp.Clothes];
+                    FashionOverrideComp.SortCloths(ref apparels);
                 }
                 bool odysseyActive = ModsConfig.OdysseyActive;
                 float unitheight = odysseyActive ? 150f : 120f;
                 float height = unitheight * apparels.Count + (drawRemove ? 60f : 0);
                 bool a0 = height > inRect.height;
 
-                Rect view = new Rect(0, 0, inRect.width - (a0 ? 16f : 0), height);
+                Rect view = new(0, 0, inRect.width - (a0 ? 16f : 0), height);
                 Widgets.BeginScrollView(inRect, ref scrollPosition, view);
-                Rect iconLoc = new Rect(0, 0, 80f, 80f);
+                Rect iconLoc = new(0, 0, 80f, 80f);
                 if (!apparels.NullOrEmpty())
                 {
-                    Rect butLoc = new Rect(4f, unitheight - 40f, 72f, 30f);
-                    Rect LabelLoc = new Rect(iconLoc.width, 0, view.width - iconLoc.width, 20f);
-                    Rect checkLoc = new Rect(LabelLoc.x, 20f, LabelLoc.width, 30f);
+                    Rect butLoc = new(4f, unitheight - 40f, 72f, 30f);
+                    Rect LabelLoc = new(iconLoc.width, 0, view.width - iconLoc.width, 20f);
+                    Rect checkLoc = new(LabelLoc.x, 20f, LabelLoc.width, 30f);
                     var h0 = "Hide".Translate();
                     var h1 = "Hide_InDoor".Translate();
                     var h2 = "ShowInVacuum".Translate();
@@ -403,10 +391,7 @@ namespace Fashion_Wardrobe
                             }
                             if (Widgets.ButtonInvisible(iconLoc))
                             {
-                                if (colorAndStyle == null)
-                                {
-                                    colorAndStyle = new FWColorAndStyleWidget();
-                                }
+                                colorAndStyle ??= new FWColorAndStyleWidget();
                                 coStWork = true;
                                 colorAndStyle.def = apparel.def;
                                 colorAndStyle.initialStyle = apparel.StyleDef;
@@ -440,11 +425,12 @@ namespace Fashion_Wardrobe
                         string label = drawRemove ? apparel.LabelNoParenthesisCap : apparel.LabelCap;
                         Widgets.DrawBoxSolid(LabelLoc, WidgetFillColor);
                         GUI.Label(LabelLoc, label, MidCStyle);
-                        if (!comp.DrawRule.ContainsKey(apparel.def.defName))
+                        if (!comp.DrawRule.TryGetValue(apparel.def.defName, out FWCompData data))
                         {
-                            comp.DrawRule.Add(apparel.def.defName, new FWCompData());
+                            data = new FWCompData();
+                            comp.DrawRule.Add(apparel.def.defName, data);
                         }
-                        FWCompData data = comp.DrawRule[apparel.def.defName];
+
                         CheckboxLabeled(checkLoc, h0, ref data.Hide, out bool a);
                         checkLoc.y += 30f;
                         CheckboxLabeled(checkLoc, h1, ref data.HideInDoor, out bool b, data.Hide);
@@ -470,19 +456,16 @@ namespace Fashion_Wardrobe
                 }
                 if (drawRemove)
                 {
-                    Rect rect0 = new Rect(iconLoc.x + 4f, iconLoc.y + 4f, view.width - 8f, 52f);
-                    Rect addIcon = new Rect(rect0.x, rect0.y, 52f, 52f);
-                    Rect addLoc = new Rect(rect0.x + 56f, rect0.y, rect0.width - 56f, 52f);
+                    Rect rect0 = new(iconLoc.x + 4f, iconLoc.y + 4f, view.width - 8f, 52f);
+                    Rect addIcon = new(rect0.x, rect0.y, 52f, 52f);
+                    Rect addLoc = new(rect0.x + 56f, rect0.y, rect0.width - 56f, 52f);
                     Widgets.DrawBoxSolidWithOutline(rect0, WidgetFillColor, Color.gray);
                     GUI.DrawTexture(addIcon, TexButton.Add);
                     GUI.Label(addLoc, "Add".Translate(), MidCStyle);
                     Widgets.DrawHighlightIfMouseover(rect0);
                     if (Widgets.ButtonInvisible(rect0))
                     {
-                        if (SelApparelWindow == null)
-                        {
-                            SelApparelWindow = new SelApparelWindow();
-                        }
+                        SelApparelWindow ??= new SelApparelWindow();
                         if (!SelApparelWindow.IsOpen)
                         {
                             SelApparelWindow.pawn = pawn;
@@ -508,10 +491,8 @@ namespace Fashion_Wardrobe
                 if (pawn != null && pawn.apparel != null && pawn.GetComp<FashionOverrideComp>() != null)
                 {
                     FashionOverrideComp comp = pawn.GetComp<FashionOverrideComp>();
-                    List<Apparel> list = new List<Apparel>();
-                    list.AddRange(pawn.apparel.WornApparel);
-                    list.AddRange(comp.Clothes);
-                    List<string> name = list.Select(a => a.def.defName).ToList();
+                    List<Apparel> list = [.. pawn.apparel.WornApparel, .. comp.Clothes];
+                    List<string> name = [.. list.Select(a => a.def.defName)];
                     pawn.GetComp<FashionOverrideComp>().DrawRule.RemoveAll(a => !name.Contains(a.Key));
                     pawn.apparel.Notify_ApparelChanged();
                 }
@@ -530,13 +511,13 @@ namespace Fashion_Wardrobe
             private bool styleWork = false;
             private bool colorWork = false;
             private bool pathWork = false;
-            private readonly int[] rgba = new int[4]
-            {
+            private readonly int[] rgba =
+            [
                 255,
                 255,
                 255,
                 255
-            };
+            ];
             internal ThingDef def;
             internal Action<Color, ThingStyleDef, int> closeAction;
             internal ThingStyleDef initialStyle;
@@ -605,7 +586,7 @@ namespace Fashion_Wardrobe
                         withInitialStyle = false;
                         pathIndex = -1;
                         var list = DefDatabase<ColorDef>.AllDefs.Select(a => a.color);
-                        colors = list.Distinct().ToList();
+                        colors = [.. list.Distinct()];
                         if (withInitialColor)
                         {
                             color = initialColor;
@@ -620,14 +601,16 @@ namespace Fashion_Wardrobe
                     open = value;
                 }
             }
+#pragma warning disable IDE0060 // 删除未使用的参数
             public void DoContentsWithCloseAction(Rect inRect, bool DrawStyle = true, bool DrawColor = true, bool drawClose = true, Action extraAction = null)
+#pragma warning restore IDE0060 // 删除未使用的参数
             {
                 if (def == null)
                 {
                     return;
                 }
                 Open = true;
-                Rect rect = new Rect(inRect.x, inRect.y, inRect.width, 70f);
+                Rect rect = new(inRect.x, inRect.y, inRect.width, 70f);
                 bool st = false;
                 float he = inRect.height;
                 if (ModsConfig.OdysseyActive && DoStyleContents(rect))
@@ -645,7 +628,7 @@ namespace Fashion_Wardrobe
                 DoColorContents(rect, !st);
                 if (drawClose)
                 {
-                    Rect cr = new Rect(inRect.x + inRect.width / 2 - 50f, inRect.yMax - 30f, 100f, 30f);
+                    Rect cr = new(inRect.x + inRect.width / 2 - 50f, inRect.yMax - 30f, 100f, 30f);
                     if (Widgets.ButtonText(cr, "Apply".Translate()))
                     {
                         open = false;
@@ -676,7 +659,7 @@ namespace Fashion_Wardrobe
                     return false;
                 }
                 var wornGraphics = def.apparel.wornGraphicPaths;
-                Rect rect0 = new Rect(inRect.x, inRect.y, inRect.width, 30f);
+                Rect rect0 = new(inRect.x, inRect.y, inRect.width, 30f);
                 Widgets.DrawBoxSolid(rect0, WidgetFillColor);
                 GUI.Label(rect0, "MultiGraphics".Translate(), MidCStyle);
                 if (pathIndex == -1)
@@ -710,7 +693,7 @@ namespace Fashion_Wardrobe
                 {
                     return false;
                 }
-                Rect rect0 = new Rect(inRect.x, inRect.y, inRect.width, 30f);
+                Rect rect0 = new(inRect.x, inRect.y, inRect.width, 30f);
                 Widgets.DrawBoxSolid(rect0, WidgetFillColor);
                 GUI.Label(rect0, "Style".Translate(), MidCStyle);
                 rect0.y += 35f;
@@ -718,8 +701,8 @@ namespace Fashion_Wardrobe
                 string label = selDef == null ? defa : selDef.defName;
                 Texture2D tex = selDef?.UIIcon ?? def.uiIcon;
                 Rect rect = rect0.LeftPart(0.7f);
-                Rect icr = new Rect(rect.x, rect.y, rect.height, rect.height);
-                Rect lar = new Rect(rect.x + rect.height + 5f, rect.y + 3, rect.width - rect.height - 5f, rect.height - 6);
+                Rect icr = new(rect.x, rect.y, rect.height, rect.height);
+                Rect lar = new(rect.x + rect.height + 5f, rect.y + 3, rect.width - rect.height - 5f, rect.height - 6);
                 if (tex != null)
                 {
                     GUI.DrawTexture(icr, tex, ScaleMode.ScaleToFit, true, 0, color, 0, 0);
@@ -749,8 +732,8 @@ namespace Fashion_Wardrobe
             }
             public void DoColorContents(Rect inRect, bool drawIcon = false)
             {
-                int id = GetHashCode();
-                Rect rect0 = new Rect(inRect.x, inRect.y, inRect.width, 30f);
+                _ = GetHashCode();
+                Rect rect0 = new(inRect.x, inRect.y, inRect.width, 30f);
                 Widgets.DrawBoxSolid(rect0, WidgetFillColor);
                 if (drawIcon && def.uiIcon != null)
                 {
@@ -762,12 +745,12 @@ namespace Fashion_Wardrobe
                     GUI.Label(rect0, "Color".Translate(), MidCStyle);
                 }
                 rect0.y += 35f;
-                Rect mr = new Rect(rect0.x + 5f, rect0.y, (rect0.width - 20f) / 3, rect0.height);
-                string[] modes = new string[] {
+                Rect mr = new(rect0.x + 5f, rect0.y, (rect0.width - 20f) / 3, rect0.height);
+                string[] modes = [
                         "Box".Translate(),
                         "RGBA".Translate(),
                         "HSV".Translate()
-                    };
+                    ];
 
                 for (int i = 0; i < modes.Length; i++)
                 {
@@ -840,9 +823,9 @@ namespace Fashion_Wardrobe
                 float gf = Text.CalcSize(g).x;
                 float af = Text.CalcSize(a).x;
                 float rgbaWidth = Mathf.Max(rf.x, bf, gf, af);
-                Rect lt = new Rect(rect0.x, rect0.y + 15 - rf.y / 2, rgbaWidth, rf.y);
-                Rect et = new Rect(lt.x + lt.width + 5f, rect0.y, enWidth, rect0.height);
-                Rect cr = new Rect(rect0.x + rect0.width - 120f, et.y, 4 * et.height, 4 * et.height + 15f);
+                Rect lt = new(rect0.x, rect0.y + 15 - rf.y / 2, rgbaWidth, rf.y);
+                Rect et = new(rect0.x + lt.width + 5f, rect0.y, enWidth, rect0.height);
+                Rect cr = new(rect0.x + rect0.width - 120f, et.y, 4 * et.height, 4 * et.height + 15f);
                 bool right = false;
                 if ((lt.width + et.width + 5f) * 4 <= rect0.width - cr.width - 5f)
                 {
@@ -875,8 +858,8 @@ namespace Fashion_Wardrobe
                     height = rect0.width;
                     down = true;
                 }
-                Rect other = down ? new Rect(rect0.x, rect0.y + height, height, rect0.height - height) : new Rect(rect0.x + height, rect0.y, rect0.width - height, height);
-                Rect wr = new Rect(rect0.x, rect0.y, height, height);
+                Rect other = down ? new(rect0.x, rect0.y + height, height, rect0.height - height) : new(rect0.x + height, rect0.y, rect0.width - height, height);
+                Rect wr = new(rect0.x, rect0.y, height, height);
                 Widgets.HSVColorWheel(wr, ref color, ref drag);
                 RefreshBuffer();
                 colorWork = drag;
@@ -890,7 +873,7 @@ namespace Fashion_Wardrobe
                 float textHeight = Text.CalcSize(text).y;
                 if (textHeight > other.height - 2f)
                 {
-                    text.Replace("\n", "");
+                    _ = text.Replace("\n", "");
                 }
                 GUI.Label(other, text, MidCStyle);
             }
@@ -932,13 +915,13 @@ namespace Fashion_Wardrobe
         {
             internal Pawn pawn = null;
             public override string CloseButtonText => "Add".Translate();
-            public override Vector2 InitialSize => new Vector2(600f, 800f);
+            public override Vector2 InitialSize => new(600f, 800f);
             private Vector2 scrollPosition = Vector2.zero;
             private ThingDef choose;
             private Apparel apparel = null;
             private bool fliterByLayer = true;
             private ApparelLayerDef layerDef;
-            private List<FloatMenuOption> Options = new List<FloatMenuOption>();
+            private List<FloatMenuOption> Options = [];
             private FWColorAndStyleWidget colorAndStyle;
 
             public SelApparelWindow()
@@ -949,15 +932,15 @@ namespace Fashion_Wardrobe
                 closeOnClickedOutside = true;
                 preventCameraMotion = false;
             }
-            private static List<ThingDef> filteredApparels = new List<ThingDef>();
+            private static List<ThingDef> filteredApparels = [] ;
             public override void DoWindowContents(Rect inRect)
             {
-                Rect rect = new Rect(inRect.x, inRect.y, inRect.width - 1f, inRect.height * 0.94f);
+                Rect rect = new(inRect.x, inRect.y, inRect.width - 1f, inRect.height * 0.94f);
                 quickSearch.OnGUI(rect.TopPart(0.03f), NotifyReFliter, NotifyReFliter);
                 if (reFilter || fliterByLayer)
                 {
                     reFilter = false;
-                    filteredApparels = AllapparelDef.Where(a => quickSearch.filter.Matches(a.label) && a.IsApparel && (layerDef == null || a.apparel.layers.Contains(layerDef))).ToList();
+                    filteredApparels = [.. AllapparelDef.Where(a => quickSearch.filter.Matches(a.label) && a.IsApparel && (layerDef == null || a.apparel.layers.Contains(layerDef)))];
                 }
                 Rect rect0 = rect.BottomPart(0.96f);
                 string allTitle = "All".Translate();
@@ -987,15 +970,15 @@ namespace Fashion_Wardrobe
                 else
                 {
                     quickSearch.noResultsMatched = false;
-                    Rect outRect = new Rect(rect0.x + 2f, rect0.y + 35f, rect0.width * 0.21f, rect0.height - 35f);
+                    Rect outRect = new(rect0.x + 2f, rect0.y + 35f, rect0.width * 0.21f, rect0.height - 35f);
                     float itemHeight = outRect.width + 30f;
                     int visibleItemCount = Mathf.CeilToInt(outRect.height / itemHeight) + 1;
                     Widgets.BeginScrollView(outRect, ref scrollPosition, new Rect(0, 0, outRect.width - 20f, filteredApparels.Count * itemHeight));
                     int startIndex = Mathf.FloorToInt(scrollPosition.y / itemHeight);
                     int endIndex = Mathf.Min(startIndex + visibleItemCount, filteredApparels.Count);
                     float v1 = outRect.width - 20f;
-                    Rect viewOne = new Rect(0, startIndex * itemHeight, v1, v1);
-                    Rect textLoc = new Rect(0, viewOne.y + viewOne.height, outRect.width - 20f, 50f);
+                    Rect viewOne = new(0, startIndex * itemHeight, v1, v1);
+                    Rect textLoc = new(0, viewOne.y + viewOne.height, outRect.width - 20f, 50f);
                     for (int i = startIndex; i < endIndex; i++)
                     {
                         ThingDef def = filteredApparels[i];
@@ -1020,22 +1003,16 @@ namespace Fashion_Wardrobe
                     Widgets.EndScrollView();
                 }
                 Widgets.DrawLineVertical(rect0.x + (rect0.width * 0.21f + 10f), rect0.y, rect0.height);
-                Rect rect1 = new Rect(rect0.x + (rect0.width * 0.21f + 26f), rect0.y, rect0.width * 0.79f - 26f, rect0.height);
+                Rect rect1 = new(rect0.x + (rect0.width * 0.21f + 26f), rect0.y, rect0.width * 0.79f - 26f, rect0.height);
                 if (choose != null)
                 {
                     ThingDef def = choose;
                     if (apparel == null || (apparel.def != def))
                     {
                         apparel = FWUtility.NewApparel(def);
-                        if (colorAndStyle != null)
-                        {
-                            colorAndStyle.initialStyle = apparel.StyleDef;
-                        }
+                        colorAndStyle?.initialStyle = apparel.StyleDef;
                     }
-                    if (colorAndStyle == null)
-                    {
-                        colorAndStyle = new FWColorAndStyleWidget();
-                    }
+                    colorAndStyle ??= new FWColorAndStyleWidget();
                     colorAndStyle.def = def;
                     bool aa = apparel.def?.CanBeStyled() ?? false;
                     bool ab = apparel.GetComp<CompColorable>() != null;
@@ -1075,10 +1052,10 @@ namespace Fashion_Wardrobe
                 pawn = null;
                 apparel = null;
                 scrollPosition = Vector2.zero;
-                filteredApparels = new List<ThingDef>();
+                filteredApparels = [];
                 reFilter = true;
                 quickSearch.filter.Text = "";
-                Options = new List<FloatMenuOption>();
+                Options = [];
                 colorAndStyle = null;
             }
         }
@@ -1149,17 +1126,17 @@ namespace Fashion_Wardrobe
                 {
                     if (!selPreset.apparels.NullOrEmpty())
                     {
-                        Rect outRect = new Rect(0, 0, rect.width, rect.height);
+                        Rect outRect = new(0, 0, rect.width, rect.height);
                         float uH = outRect.height / unitCount;
                         float viewHeight = selPreset.apparels.Count * (uH + 5f) - 5f;
                         bool scr = viewHeight > outRect.height;
-                        Rect viewRect = new Rect(0, 0, outRect.width - (scr ? 20f : 0), viewHeight);
+                        Rect viewRect = new(0, 0, outRect.width - (scr ? 20f : 0), viewHeight);
                         Widgets.BeginScrollView(outRect, ref RigScr, viewRect);
-                        Rect unit = new Rect(0, 0, viewRect.width, uH);
-                        Rect iconLoc = new Rect(viewRect.width - uH, 0, uH, uH);
-                        Rect butLoc = new Rect(5, 5, uH - 10, uH - 10);
-                        Rect laLoc = new Rect(uH + 5f, 0, viewRect.width - uH - 10f, uH);
-                        List<string> remove = new List<string>();
+                        Rect unit = new(0, 0, viewRect.width, uH);
+                        Rect iconLoc = new(viewRect.width - uH, 0, uH, uH);
+                        Rect butLoc = new(5, 5, uH - 10, uH - 10);
+                        Rect laLoc = new(uH + 5f, 0, viewRect.width - uH - 10f, uH);
+                        List<string> remove = [];
                         for (int a = 0; a < selPreset.apparels.Count; a++)
                         {
                             var obj = selPreset.apparels.ElementAt(a);
@@ -1223,34 +1200,34 @@ namespace Fashion_Wardrobe
                 Widgets.EndGroup();
             }
             private Vector2 MidScr = Vector2.zero;
-            private List<ThingDef> listCache = new List<ThingDef>();
+            private List<ThingDef> listCache = [];
             private void DrawMiddle(Rect inRect)
             {
                 Widgets.DrawBoxSolidWithOutline(inRect.ContractedBy(3f), WindowBGFillColor, WindowBGBorderColor);
                 Rect rect = inRect.ContractedBy(8f);
                 Widgets.BeginGroup(rect);
                 float uH = rect.height / unitCount;
-                Rect rect0 = new Rect(0, 0, rect.width, uH);
+                Rect rect0 = new(0, 0, rect.width, uH);
                 quickSearch.OnGUI(rect0, NotifyReFliter, NotifyReFliter);
                 if (selPreset != null && !AllapparelDef.NullOrEmpty())
                 {
-                    Rect outRect = new Rect(0, uH + 5f, rect.width, rect.height - uH - 5f);
+                    Rect outRect = new(0, uH + 5f, rect.width, rect.height - uH - 5f);
                     Widgets.DrawWindowBackground(outRect);
                     if (reFilter)
                     {
-                        listCache = AllapparelDef.Where(ap => quickSearch.filter.Matches(ap.label)).ToList();
+                        listCache = [.. AllapparelDef.Where(ap => quickSearch.filter.Matches(ap.label))];
                     }
                     if (!listCache.NullOrEmpty())
                     {
                         quickSearch.noResultsMatched = false;
                         float viewHeight = listCache.Count * (uH + 5f) - 5f;
                         bool scr = viewHeight > outRect.height;
-                        Rect viewRect = new Rect(0, 0, outRect.width - (scr ? 20f : 0), viewHeight);
+                        Rect viewRect = new(0, 0, outRect.width - (scr ? 20f : 0), viewHeight);
                         Widgets.BeginScrollView(outRect, ref MidScr, viewRect);
-                        Rect unit = new Rect(0, 0, viewRect.width, uH);
-                        Rect iconLoc = new Rect(0, 0, uH, uH);
-                        Rect butLoc = new Rect(viewRect.width - uH + 5f, 5f, uH - 10f, uH - 10f);
-                        Rect laLoc = new Rect(uH + 5f, 0, viewRect.width - uH - 10f, uH);
+                        Rect unit = new(0, 0, viewRect.width, uH);
+                        Rect iconLoc = new(0, 0, uH, uH);
+                        Rect butLoc = new(viewRect.width - uH + 5f, 5f, uH - 10f, uH - 10f);
+                        Rect laLoc = new(uH + 5f, 0, viewRect.width - uH - 10f, uH);
                         float maxY = MidScr.y + outRect.height;
                         for (int i = 0; i < listCache.Count; i++)
                         {
@@ -1266,10 +1243,7 @@ namespace Fashion_Wardrobe
                                 }
                                 if (Widgets.ButtonInvisible(unit))
                                 {
-                                    if (colorAndStyle == null)
-                                    {
-                                        colorAndStyle = new FWColorAndStyleWidget();
-                                    }
+                                    colorAndStyle ??= new FWColorAndStyleWidget();
                                     colorAndStyle.def = def;
                                     colorAndStyle.Open = false;
                                     colorAndStyle.closeAction = (color, style, index) =>
@@ -1282,10 +1256,7 @@ namespace Fashion_Wardrobe
                                                 return thing == null || (!FWSetting.CanAddConflict && !ApparelUtility.CanWearTogether(thing, def, BodyDefOf.Human));
                                             });
                                         }
-                                        if (selPreset.apparels == null)
-                                        {
-                                            selPreset.apparels = new Dictionary<string, FWPresetApparelData>();
-                                        }
+                                        selPreset.apparels ??= [];
                                         selPreset.apparels.SetOrAdd(def.defName, new FWPresetApparelData(color, style?.defName ?? "", index));
                                         coStWork = false;
                                     };
@@ -1326,11 +1297,11 @@ namespace Fashion_Wardrobe
                     float vH = (uH + 5f) * (FWSetting.PresetDatas.Count + 1) - 5f;
                     bool scr = vH > rect.height;
                     Widgets.BeginScrollView(new Rect(0, 0, rect.width, rect.height), ref leftScr, new Rect(0, 0, rect.width - (scr ? 20f : 0), vH));
-                    Rect rect1 = new Rect(0, 0, rect.width - (scr ? 20f : 0), uH);
+                    Rect rect1 = new(0, 0, rect.width - (scr ? 20f : 0), uH);
                     AddButton(rect1);
                     rect1.y += uH + 5f;
-                    Rect laLoc0 = new Rect(rect1.x, rect1.y, rect1.width - rect1.height, rect1.height);
-                    Rect texLoc0 = new Rect(rect1.x + laLoc0.width + 3f, rect1.y + 3f, rect1.height - 6f, rect1.height - 6f);
+                    Rect laLoc0 = new(rect1.x, rect1.y, rect1.width - rect1.height, rect1.height);
+                    Rect texLoc0 = new(rect1.x + laLoc0.width + 3f, rect1.y + 3f, rect1.height - 6f, rect1.height - 6f);
                     for (int i = 0; i < FWSetting.PresetDatas.Count; i++)
                     {
                         Widgets.DrawBoxSolid(rect1, WidgetFillColor);
@@ -1386,8 +1357,8 @@ namespace Fashion_Wardrobe
                                 }
                                 else
                                 {
-                                    Find.WindowStack.Add(new FloatMenu(new List<FloatMenuOption>()
-                                    {
+                                    Find.WindowStack.Add(new FloatMenu(
+                                    [
                                         new FloatMenuOption("Delete".Translate(), () =>
                                         {
                                             if (!FWSetting.PresetDatas.NullOrEmpty() && FWSetting.PresetDatas.Contains(data))
@@ -1407,7 +1378,7 @@ namespace Fashion_Wardrobe
                                         {
                                             reNameData = data;
                                         })
-                                    }));
+                                    ]));
                                 }
                             }
                             laLoc0.y += uH + 5f;
@@ -1419,7 +1390,7 @@ namespace Fashion_Wardrobe
                 }
                 else
                 {
-                    Rect rect1 = new Rect(0, 0, rect.width, uH);
+                    Rect rect1 = new(0, 0, rect.width, uH);
                     AddButton(rect1);
                 }
                 Widgets.EndGroup();
@@ -1428,8 +1399,8 @@ namespace Fashion_Wardrobe
                     Widgets.DrawBoxSolid(butLoc, WidgetFillColor);
                     if (!addPreset)
                     {
-                        Rect laLoc1 = new Rect(butLoc.x, butLoc.y, butLoc.width - butLoc.height, butLoc.height);
-                        Rect texLoc1 = new Rect(butLoc.x + laLoc1.width + 3f, butLoc.y + 3f, butLoc.height - 6f, butLoc.height - 6f);
+                        Rect laLoc1 = new(butLoc.x, butLoc.y, butLoc.width - butLoc.height, butLoc.height);
+                        Rect texLoc1 = new(butLoc.x + laLoc1.width + 3f, butLoc.y + 3f, butLoc.height - 6f, butLoc.height - 6f);
                         GUI.DrawTexture(texLoc1, TexButton.Add);
                         GUI.Label(laLoc1, add, MidCStyle);
                         if (Mouse.IsOver(butLoc))
@@ -1443,9 +1414,9 @@ namespace Fashion_Wardrobe
                     }
                     else
                     {
-                        Rect texLoc1 = new Rect(butLoc.x, butLoc.y, butLoc.width - butLoc.height, butLoc.height);
+                        Rect texLoc1 = new(butLoc.x, butLoc.y, butLoc.width - butLoc.height, butLoc.height);
                         addName = Widgets.TextField(texLoc1, addName);
-                        Rect butLoc1 = new Rect(butLoc.x + texLoc1.width + 3f, butLoc.y + 3f, butLoc.height - 6f, butLoc.height - 6f);
+                        Rect butLoc1 = new(butLoc.x + texLoc1.width + 3f, butLoc.y + 3f, butLoc.height - 6f, butLoc.height - 6f);
                         bool over = false;
                         if (Mouse.IsOver(butLoc1))
                         {
@@ -1455,10 +1426,7 @@ namespace Fashion_Wardrobe
                         GUI.DrawTexture(butLoc1, Widgets.CheckboxOnTex, ScaleMode.StretchToFill, true, 0, over ? color : Color.white, 0, 0);
                         if (Widgets.ButtonInvisible(butLoc1))
                         {
-                            if (FWSetting.PresetDatas == null)
-                            {
-                                FWSetting.PresetDatas = new List<FWPresetData>();
-                            }
+                            FWSetting.PresetDatas ??= [];
                             FWSetting.PresetDatas.Add(new FWPresetData(addName));
                             if (FashionWindow != null)
                             {
@@ -1474,8 +1442,8 @@ namespace Fashion_Wardrobe
 
         public class MainTabWindow_Fashion : MainTabWindow
         {
-            private float unitHight = 30f;
-            private List<Pawn> pawns = new List<Pawn>();
+            private const float unitHight = 30f;
+            private List<Pawn> pawns = [];
             private Pawn selPawn;
 
             public override Vector2 RequestedTabSize
@@ -1485,7 +1453,7 @@ namespace Fashion_Wardrobe
                     int a;
                     if (Current.Game != null && Current.Game.CurrentMap != null)
                     {
-                        pawns = Current.Game.CurrentMap.mapPawns.AllPawnsSpawned.Where(o => FWUtility.FWork(o)).ToList();
+                        pawns = [.. Current.Game.CurrentMap.mapPawns.AllPawnsSpawned.Where(o => FWUtility.FWork(o))];
                     }
                     CreateFloatMenu();
                     if (pawns.NullOrEmpty())
@@ -1506,8 +1474,8 @@ namespace Fashion_Wardrobe
             }
 
             private Vector2 scr = Vector2.zero;
-            private KeyValuePair<Pawn, RenderTexture> pawnTexture = new KeyValuePair<Pawn, RenderTexture>();
-            private Vector2 pawnTextureSize = new Vector2(100, 100);
+            private KeyValuePair<Pawn, RenderTexture> pawnTexture = new();
+            private Vector2 pawnTextureSize = new(100, 100);
 
             public override void DoWindowContents(Rect inRect)
             {
@@ -1516,7 +1484,7 @@ namespace Fashion_Wardrobe
                 string edit = "Edit".Translate();
                 string preset = "Preset".Translate();
                 Widgets.BeginGroup(inRect);
-                Rect rect0 = new Rect(0, 0, inRect.width, unitHight);
+                Rect rect0 = new(0, 0, inRect.width, unitHight);
                 Widgets.Label(rect0.LeftPart(0.85f), "Fashion_Wardrobe".Translate());
                 Text.Font = GameFont.Small;
                 if (Widgets.ButtonText(rect0.RightPart(0.15f), "Manage".Translate() + " " + preset))
@@ -1540,8 +1508,8 @@ namespace Fashion_Wardrobe
                 float outRectHeight = inRect.height - rect0.y;
                 if (pawns.Count > 6)
                 {
-                    Rect outRect = new Rect(0f, rect0.y, rect0.width, outRectHeight);
-                    Rect viewRect = new Rect(0, 0, outRect.width - 20f, pawns.Count * (unitHight + 5f) - 5f);
+                    Rect outRect = new(0f, rect0.y, rect0.width, outRectHeight);
+                    Rect viewRect = new(0, 0, outRect.width - 20f, pawns.Count * (unitHight + 5f) - 5f);
                     Widgets.BeginScrollView(outRect, ref scr, viewRect);
                     rect0 = new Rect(0, 0, viewRect.width, unitHight);
                     isScr = true;
@@ -1555,7 +1523,7 @@ namespace Fashion_Wardrobe
                         Vector2 size = Text.CalcSize(pawn.Name.ToStringFull);
                         float w = 0.85f * rect0.width - checkSize.x - 40f;
                         Widgets.DrawLineHorizontal(rect0.x + size.x + 20f, rect0.y + rect0.height / 2, w - size.x - 30f);
-                        Rect tooltipLoc = new Rect(rect0.x, rect0.y, w - 10f, rect0.height);
+                        Rect tooltipLoc = new(rect0.x, rect0.y, w - 10f, rect0.height);
                         if (Mouse.IsOver(tooltipLoc))
                         {
                             Widgets.DrawHighlight(tooltipLoc);
@@ -1566,7 +1534,7 @@ namespace Fashion_Wardrobe
                                     RenderTexture rt = PortraitsCache.Get(pawn, pawnTextureSize, Rot4.South);
                                     pawnTexture = new KeyValuePair<Pawn, RenderTexture>(pawn, rt);
                                 }
-                                else if (windowRect != null)
+                                else
                                 {
                                     DrawTooltipGrid(pawnTexture.Value);
                                 }
@@ -1579,10 +1547,7 @@ namespace Fashion_Wardrobe
                             CheckboxLabeled(new Rect(rect1.x - checkSize.x - 45f, rect1.y, checkSize.x + 40f, rect1.height), checkeStr, ref comp.FashionClothesEnable, out bool click);
                             if (click)
                             {
-                                if (pawn.apparel != null)
-                                {
-                                    pawn.apparel.Notify_ApparelChanged();
-                                }
+                                pawn.apparel?.Notify_ApparelChanged();
                             }
                             if (Widgets.ButtonText(rect1.LeftPart(0.49f), preset))
                             {

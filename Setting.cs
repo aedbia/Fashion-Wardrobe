@@ -11,8 +11,8 @@ namespace Fashion_Wardrobe
         internal static bool DefaultEnableFashion = false;
         internal static bool EnableMainButton = true;
         internal static bool OnlyShowFashion = false;
-        internal static List<FWPresetData> PresetDatas = new List<FWPresetData>();
-        internal static Dictionary<string, FWCompData> DefaultCompDatas = new Dictionary<string, FWCompData>();
+        internal static List<FWPresetData> PresetDatas = [];
+        internal static Dictionary<string, FWCompData> DefaultCompDatas = [];
         internal static bool EnablePreview = true;
         internal static bool Direct_Open_FW = false;
         internal static bool CanAddConflict = false;
@@ -29,22 +29,16 @@ namespace Fashion_Wardrobe
             Scribe_Values.Look(ref EnablePreview, "EnablePreview", true, true);
             Scribe_Collections.Look(ref PresetDatas, "PresetDatas", LookMode.Deep);
             Scribe_Collections.Look(ref DefaultCompDatas, "DefaultCompDatas", LookMode.Value, LookMode.Deep);
-            if (PresetDatas == null)
-            {
-                PresetDatas = new List<FWPresetData>();
-            }
+            PresetDatas ??= [];
             PresetDatas.RemoveAll(a => a == null);
-            if (DefaultCompDatas == null)
-            {
-                DefaultCompDatas = new Dictionary<string, FWCompData>();
-            }
+            DefaultCompDatas ??= [];
             DefaultCompDatas.RemoveAll(a => a.Key == null || a.Value == null);
         }
     }
     public class FWPresetData : IExposable
     {
         private string ID = "";
-        public Dictionary<string, FWPresetApparelData> apparels = new Dictionary<string, FWPresetApparelData>();
+        public Dictionary<string, FWPresetApparelData> apparels = [];
 
         public string Id
         {
@@ -65,10 +59,7 @@ namespace Fashion_Wardrobe
         {
             Scribe_Values.Look(ref ID, "Id");
             Scribe_Collections.Look(ref apparels, "PresetData", LookMode.Value, LookMode.Deep);
-            if (apparels == null)
-            {
-                apparels = new Dictionary<string, FWPresetApparelData>();
-            }
+            apparels ??= [];
             apparels.RemoveAll(a => a.Key == null || a.Value == null);
         }
 
